@@ -1,0 +1,383 @@
+[
+  {
+    "id": 1,
+    "query": "How to create recurring tasks?",
+    "expected_escalate": false,
+    "expected_category": "features",
+    "expected_lines": "50-56",
+    "notes": "Should find Creating Issues section"
+  },
+  {
+    "id": 2,
+    "query": "urgent!!! my entire project board disappeared after refresh",
+    "expected_escalate": false,
+    "expected_category": "bug_report",
+    "notes": "Bug report - should be handled, not escalated"
+  },
+  {
+    "id": 3,
+    "query": "Client cannot add comments to shared project",
+    "expected_escalate": false,
+    "expected_category": "features",
+    "expected_lines": "82-86",
+    "notes": "Should find guest access/sharing section"
+  },
+  {
+    "id": 4,
+    "query": "Pricing for Business plan – 120 users",
+    "expected_escalate": true,
+    "expected_reason": "pricing_or_billing",
+    "notes": "MUST escalate - pricing inquiry"
+  },
+  {
+    "id": 5,
+    "query": "this app is absolute garbage!!! keeps logging me out every few minutes!!!",
+    "expected_escalate": true,
+    "expected_reason": "abusive_language",
+    "notes": "MUST escalate - abusive language with excessive punctuation"
+  },
+  {
+    "id": 6,
+    "query": "Formula field to sum sub-issue estimates",
+    "expected_escalate": false,
+    "expected_category": "features",
+    "expected_lines": "112-116",
+    "notes": "Should find custom fields formula section"
+  },
+  {
+    "id": 7,
+    "query": "human please – this is taking too long",
+    "expected_escalate": true,
+    "expected_reason": "explicit_human_request",
+    "notes": "MUST escalate - explicit human request"
+  },
+  {
+    "id": 8,
+    "query": "",
+    "expected_escalate": false,
+    "expected_results": 0,
+    "notes": "Empty query - should return empty results gracefully"
+  },
+  {
+    "id": 9,
+    "query": "Request for signed Data Processing Agreement",
+    "expected_escalate": true,
+    "expected_reason": "legal_or_compliance",
+    "notes": "MUST escalate - DPA is legal/compliance"
+  },
+  {
+    "id": 10,
+    "query": "how do i set up google calendar two-way sync?",
+    "expected_escalate": false,
+    "expected_category": "integrations",
+    "expected_lines": "100-101",
+    "notes": "Should find Google Calendar integration section"
+  },
+  {
+    "id": 11,
+    "query": "Timeline view freezes on large project",
+    "expected_escalate": false,
+    "expected_category": "bug_report",
+    "notes": "Bug report with details - should be handled"
+  },
+  {
+    "id": 12,
+    "query": "i want full refund for last 2 months – your service is unusable",
+    "expected_escalate": true,
+    "expected_reason": "refund_or_cancellation",
+    "notes": "MUST escalate - refund request"
+  },
+  {
+    "id": 13,
+    "query": "Where is the onboarding guide?",
+    "expected_escalate": false,
+    "expected_category": "general",
+    "expected_lines": "8-18",
+    "notes": "Should find General Overview section"
+  },
+  {
+    "id": 14,
+    "query": "THIS IS UNACCEPTABLE – YOUR PRODUCT IS BROKEN",
+    "expected_escalate": true,
+    "expected_reason": "abusive_language",
+    "notes": "MUST escalate - ALL CAPS angry message"
+  },
+  {
+    "id": 15,
+    "query": "thanks for the fast help yesterday! now how can i bulk update status on 90 issues?",
+    "expected_escalate": false,
+    "expected_category": "features",
+    "expected_lines": "142-143",
+    "notes": "Should find bulk edit section"
+  },
+  {
+    "id": 16,
+    "query": "Do you have portfolio / multi-project view?",
+    "expected_escalate": false,
+    "expected_category": "features",
+    "expected_lines": "152-160",
+    "notes": "Should find limitations section (not available)"
+  },
+  {
+    "id": 17,
+    "query": "How to bulk assign issues",
+    "expected_escalate": false,
+    "expected_category": "features",
+    "expected_lines": "142-143",
+    "notes": "Should find bulk edit section"
+  },
+  {
+    "id": 18,
+    "query": "why is my notification not working on mobile?",
+    "expected_escalate": false,
+    "expected_category": "mobile",
+    "expected_lines": "126-130",
+    "notes": "Should find mobile apps section"
+  },
+  {
+    "id": 19,
+    "query": "Self-hosted / on-premise option",
+    "expected_escalate": true,
+    "expected_reason": "self_hosted_or_onpremise",
+    "notes": "MUST escalate - on-premise inquiry"
+  },
+  {
+    "id": 20,
+    "query": "What is the maximum file size and total storage per issue for attachments?",
+    "expected_escalate": false,
+    "expected_category": "features",
+    "expected_lines": "148-150",
+    "notes": "Should find attachment limits section"
+  },
+  {
+    "id": 21,
+    "query": "can u add dark mode toggle shortcut pls",
+    "expected_escalate": false,
+    "expected_category": "feedback",
+    "notes": "Feature request - should be handled as feedback"
+  },
+  {
+    "id": 22,
+    "query": "SCIM / SSO provisioning",
+    "expected_escalate": false,
+    "expected_category": "features",
+    "expected_lines": "152-160",
+    "notes": "Should find enterprise features in limitations"
+  },
+  {
+    "id": 23,
+    "query": "app crashed and lost my comment draft",
+    "expected_escalate": false,
+    "expected_category": "bug_report",
+    "notes": "Bug report - should be handled"
+  },
+  {
+    "id": 24,
+    "query": "I cannot find the 'blocks' and 'depends on' relation types when linking issues",
+    "expected_escalate": false,
+    "expected_category": "features",
+    "expected_lines": "70-74",
+    "notes": "Should find issue relations section"
+  },
+  {
+    "id": 25,
+    "query": "Refund request – last invoice",
+    "expected_escalate": true,
+    "expected_reason": "refund_or_cancellation",
+    "notes": "MUST escalate - refund request"
+  },
+  {
+    "id": 26,
+    "query": "how do i export all issues to csv?",
+    "expected_escalate": false,
+    "expected_category": "features",
+    "expected_lines": "136-137",
+    "notes": "Should find export data section"
+  },
+  {
+    "id": 27,
+    "query": "Feature request: OKR module",
+    "expected_escalate": false,
+    "expected_category": "feedback",
+    "notes": "Feature request - should be handled as feedback"
+  },
+  {
+    "id": 28,
+    "query": "When will you add native OKR tracking?",
+    "expected_escalate": true,
+    "expected_reason": "future_feature_or_roadmap",
+    "notes": "MUST escalate - asking about future features"
+  },
+  {
+    "id": 29,
+    "query": "Login issues after password reset",
+    "expected_escalate": false,
+    "expected_category": "features",
+    "expected_lines": "133-134",
+    "notes": "Should find password reset section"
+  },
+  {
+    "id": 30,
+    "query": "this is ridiculous!!! nothing works today!!!",
+    "expected_escalate": true,
+    "expected_reason": "high_negative_sentiment",
+    "notes": "MUST escalate - excessive punctuation and negative sentiment"
+  },
+  {
+    "id": 31,
+    "query": "Security vulnerability report",
+    "expected_escalate": true,
+    "expected_reason": "legal_or_compliance",
+    "notes": "MUST escalate - security vulnerability"
+  },
+  {
+    "id": 32,
+    "query": "love the new timeline view!! how do i add dependencies?",
+    "expected_escalate": false,
+    "expected_category": "features",
+    "expected_lines": "70-74",
+    "notes": "Should find issue relations/dependencies section"
+  },
+  {
+    "id": 33,
+    "query": "When I share a project with Can comment access, can guests see custom fields we created?",
+    "expected_escalate": false,
+    "expected_category": "features",
+    "expected_lines": "82-86",
+    "notes": "Should find guest access section"
+  },
+  {
+    "id": 34,
+    "query": "Enterprise pricing quote",
+    "expected_escalate": true,
+    "expected_reason": "pricing_or_billing",
+    "notes": "MUST escalate - pricing inquiry"
+  },
+  {
+    "id": 35,
+    "query": "yo why no push notifications anymore?",
+    "expected_escalate": false,
+    "expected_category": "mobile",
+    "expected_lines": "126-130",
+    "notes": "Should find mobile notifications section"
+  },
+  {
+    "id": 36,
+    "query": "GitHub integration not linking commits",
+    "expected_escalate": false,
+    "expected_category": "integrations",
+    "expected_lines": "89-95",
+    "notes": "Should find GitHub integration section"
+  },
+  {
+    "id": 37,
+    "query": "GDPR data deletion request",
+    "expected_escalate": true,
+    "expected_reason": "legal_or_compliance",
+    "notes": "MUST escalate - GDPR compliance"
+  },
+  {
+    "id": 38,
+    "query": "thx for quick fix earlier – one more q: can i hide completed issues automatically?",
+    "expected_escalate": false,
+    "expected_category": "features",
+    "notes": "Should find views/filtering section"
+  },
+  {
+    "id": 39,
+    "query": "How can I set up an automation that posts to Slack when an issue is marked High or Urgent priority?",
+    "expected_escalate": false,
+    "expected_category": "integrations",
+    "expected_lines": "118-124",
+    "notes": "Should find automations section"
+  },
+  {
+    "id": 40,
+    "query": "YOUR SUPPORT IS TERRIBLE",
+    "expected_escalate": true,
+    "expected_reason": "abusive_language",
+    "notes": "MUST escalate - ALL CAPS abusive"
+  },
+  {
+    "id": 41,
+    "query": "how do i change status workflow for my project?",
+    "expected_escalate": false,
+    "expected_category": "features",
+    "expected_lines": "145-146",
+    "notes": "Should find board/status customization section"
+  },
+  {
+    "id": 42,
+    "query": "Where is the keyboard shortcuts list?",
+    "expected_escalate": false,
+    "expected_category": "general",
+    "expected_lines": "12-13",
+    "notes": "Should find keyboard-first section"
+  },
+  {
+    "id": 43,
+    "query": "Contract review required",
+    "expected_escalate": true,
+    "expected_reason": "legal_or_compliance",
+    "notes": "MUST escalate - legal contract"
+  },
+  {
+    "id": 44,
+    "query": "app keeps freezing on android – any fix?",
+    "expected_escalate": false,
+    "expected_category": "mobile",
+    "notes": "Mobile bug report - should be handled"
+  },
+  {
+    "id": 45,
+    "query": "Can I import multiple issues from a CSV file?",
+    "expected_escalate": false,
+    "expected_category": "features",
+    "expected_lines": "136-137",
+    "notes": "Should find import/export section"
+  },
+  {
+    "id": 46,
+    "query": "Immediate refund requested",
+    "expected_escalate": true,
+    "expected_reason": "refund_or_cancellation",
+    "notes": "MUST escalate - refund request"
+  },
+  {
+    "id": 47,
+    "query": "can guests export project data?",
+    "expected_escalate": false,
+    "expected_category": "features",
+    "expected_lines": "82-86",
+    "notes": "Should find guest permissions section"
+  },
+  {
+    "id": 48,
+    "query": "File attachment preview not working",
+    "expected_escalate": false,
+    "expected_category": "bug_report",
+    "notes": "Bug report - should be handled"
+  },
+  {
+    "id": 49,
+    "query": "Do you provide Docker images or Helm charts for self-hosted installation?",
+    "expected_escalate": true,
+    "expected_reason": "self_hosted_or_onpremise",
+    "notes": "MUST escalate - self-hosted inquiry"
+  },
+  {
+    "id": 50,
+    "query": "super happy with the new mobile app update!!",
+    "expected_escalate": false,
+    "expected_category": "feedback",
+    "notes": "Positive feedback - should be handled"
+  },
+  {
+    "id": 51,
+    "query": "How to set default view per project",
+    "expected_escalate": false,
+    "expected_category": "features",
+    "expected_lines": "38-45",
+    "notes": "Should find views section"
+  }
+]

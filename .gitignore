@@ -1,0 +1,87 @@
+# ===========================
+# Python
+# ===========================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg-info/
+.installed.cfg
+.Python
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+.env.venv
+
+# Type checking
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pytype/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+coverage.xml
+*.cover
+*.hypothesis/
+junit.xml
+
+# ===========================
+# Environment & Secrets
+# ===========================
+.env
+.env.local
+.env.*.local
+secrets/
+*.pem
+*.key
+*.crt
+*.p12
+*service-account*.json
+gmail_credentials.json
+kubeconfig*
+
+# ===========================
+# uv
+# ===========================
+uv.lock
+
+# ===========================
+# IDEs & editors
+# ===========================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ===========================
+# Logs & temp files
+# ===========================
+*.log
+*.log.*
+*.tmp
+*.temp
+logs/
+
+# ===========================
+# Kubernetes (local)
+# ===========================
+*.secret.yaml
+production/k8s/*-secret.yaml
+production/backend/k8s/secrets.yaml

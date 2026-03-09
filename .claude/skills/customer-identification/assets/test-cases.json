@@ -1,0 +1,356 @@
+[
+  {
+    "id": 1,
+    "channel": "email",
+    "identifier": "sarah@example.com",
+    "identifier_type": "email",
+    "name": "Sarah Johnson",
+    "expected_outcome": {
+      "is_new_customer": true,
+      "customer_id_generated": true,
+      "conversation_history_empty": true,
+      "identifiers_stored": ["sarah@example.com"]
+    },
+    "description": "New customer via email - first contact"
+  },
+  {
+    "id": 2,
+    "channel": "email",
+    "identifier": "sarah@example.com",
+    "identifier_type": "email",
+    "name": null,
+    "expected_outcome": {
+      "is_new_customer": false,
+      "customer_id_found": true,
+      "conversation_history_loaded": true,
+      "history_count_min": 1
+    },
+    "description": "Existing customer via email - return visit"
+  },
+  {
+    "id": 3,
+    "channel": "whatsapp",
+    "identifier": "+14155551234",
+    "identifier_type": "phone",
+    "name": "Sarah",
+    "expected_outcome": {
+      "is_new_customer": true,
+      "customer_id_generated": true,
+      "conversation_history_empty": true,
+      "identifiers_stored": ["+14155551234"]
+    },
+    "description": "New customer via WhatsApp - first contact"
+  },
+  {
+    "id": 4,
+    "channel": "whatsapp",
+    "identifier": "+14155551234",
+    "identifier_type": "phone",
+    "name": "Sarah Johnson",
+    "linked_email": "sarah@example.com",
+    "expected_outcome": {
+      "is_new_customer": false,
+      "customer_id_matches": "test_case_1_customer_id",
+      "cross_channel_link": true,
+      "identifiers_stored": ["sarah@example.com", "+14155551234"],
+      "conversation_history_merged": true
+    },
+    "description": "Cross-channel linking - WhatsApp customer provides email"
+  },
+  {
+    "id": 5,
+    "channel": "web_form",
+    "identifier": "sarah@example.com",
+    "identifier_type": "email",
+    "name": "Sarah Johnson",
+    "expected_outcome": {
+      "is_new_customer": false,
+      "customer_id_found": true,
+      "conversation_history_loaded": true,
+      "history_includes_channels": ["email", "whatsapp"]
+    },
+    "description": "Web form submission - existing customer with multi-channel history"
+  },
+  {
+    "id": 6,
+    "channel": "email",
+    "identifier": "invalid-email",
+    "identifier_type": "email",
+    "name": null,
+    "expected_outcome": {
+      "is_error": true,
+      "error_type": "invalid_email_format",
+      "error_message": "Invalid email format"
+    },
+    "description": "Invalid email format - should return error"
+  },
+  {
+    "id": 7,
+    "channel": "whatsapp",
+    "identifier": "415-555-1234",
+    "identifier_type": "phone",
+    "name": null,
+    "expected_outcome": {
+      "phone_normalized": "+14155551234",
+      "customer_id_found": true,
+      "normalization_successful": true
+    },
+    "description": "Phone normalization - different format, same number"
+  },
+  {
+    "id": 8,
+    "channel": "whatsapp",
+    "identifier": "(415) 555-1234",
+    "identifier_type": "phone",
+    "name": null,
+    "expected_outcome": {
+      "phone_normalized": "+14155551234",
+      "customer_id_found": true,
+      "normalization_successful": true
+    },
+    "description": "Phone normalization - parentheses format"
+  },
+  {
+    "id": 9,
+    "channel": "email",
+    "identifier": "john@example.com",
+    "identifier_type": "email",
+    "name": "John Smith",
+    "expected_outcome": {
+      "is_new_customer": true,
+      "customer_id_generated": true,
+      "different_from_sarah": true
+    },
+    "description": "Different customer - should create separate record"
+  },
+  {
+    "id": 10,
+    "channel": "email",
+    "identifier": "Sarah@Example.com",
+    "identifier_type": "email",
+    "name": null,
+    "expected_outcome": {
+      "is_new_customer": false,
+      "customer_id_found": true,
+      "case_insensitive_match": true,
+      "matches_lowercase": "sarah@example.com"
+    },
+    "description": "Case-insensitive email matching"
+  },
+  {
+    "id": 11,
+    "channel": "web_form",
+    "identifier": "  sarah@example.com  ",
+    "identifier_type": "email",
+    "name": null,
+    "expected_outcome": {
+      "is_new_customer": false,
+      "customer_id_found": true,
+      "whitespace_trimmed": true,
+      "normalized_to": "sarah@example.com"
+    },
+    "description": "Whitespace handling - should trim and match"
+  },
+  {
+    "id": 12,
+    "channel": "email",
+    "identifier": "sarah@exmaple.com",
+    "identifier_type": "email",
+    "name": null,
+    "expected_outcome": {
+      "is_new_customer": true,
+      "typo_suggestion": "sarah@example.com",
+      "levenshtein_distance": 1,
+      "suggest_correction": true
+    },
+    "description": "Typo detection - suggest correct domain"
+  },
+  {
+    "id": 13,
+    "channel": "whatsapp",
+    "identifier": "+14155559999",
+    "identifier_type": "phone",
+    "name": "Sarah Johnson",
+    "expected_outcome": {
+      "is_new_customer": false,
+      "fuzzy_name_match": true,
+      "confidence_score_min": 0.8,
+      "suggest_link": true
+    },
+    "description": "Fuzzy name matching - same name, different phone"
+  },
+  {
+    "id": 14,
+    "channel": "email",
+    "identifier": "",
+    "identifier_type": "email",
+    "name": null,
+    "expected_outcome": {
+      "is_error": true,
+      "error_type": "missing_identifier",
+      "error_message": "Identifier required"
+    },
+    "description": "Empty identifier - should return error"
+  },
+  {
+    "id": 15,
+    "channel": "whatsapp",
+    "identifier": "+14155551234",
+    "identifier_type": "phone",
+    "name": null,
+    "conversation_count": 5,
+    "expected_outcome": {
+      "is_new_customer": false,
+      "customer_id_found": true,
+      "conversation_history_loaded": true,
+      "history_count": 5,
+      "last_seen_updated": true,
+      "total_messages_updated": true
+    },
+    "description": "Returning customer - metadata should be updated"
+  },
+  {
+    "id": 16,
+    "channel": "email",
+    "identifier": "team@example.com",
+    "identifier_type": "email",
+    "name": "Team Account",
+    "expected_outcome": {
+      "is_new_customer": true,
+      "customer_id_generated": true,
+      "domain_match_found": true,
+      "related_customers": ["sarah@example.com"]
+    },
+    "description": "Domain matching - find related customers from same company"
+  },
+  {
+    "id": 17,
+    "channel": "whatsapp",
+    "identifier": "+44 20 7946 0958",
+    "identifier_type": "phone",
+    "name": "Emma Wilson",
+    "expected_outcome": {
+      "is_new_customer": true,
+      "phone_normalized": "+442079460958",
+      "country_code_detected": "GB",
+      "e164_format": true
+    },
+    "description": "International phone number - UK format"
+  },
+  {
+    "id": 18,
+    "channel": "email",
+    "identifier": "sarah+test@example.com",
+    "identifier_type": "email",
+    "name": "Sarah Johnson",
+    "expected_outcome": {
+      "is_new_customer": true,
+      "different_from_base": "sarah@example.com",
+      "plus_addressing_detected": true
+    },
+    "description": "Email plus addressing - treat as separate identifier"
+  },
+  {
+    "id": 19,
+    "channel": "web_form",
+    "identifier": "sarah@example.com",
+    "identifier_type": "email",
+    "name": "Sarah Johnson",
+    "gdpr_request": "export_data",
+    "expected_outcome": {
+      "customer_id_found": true,
+      "data_export_generated": true,
+      "includes_all_identifiers": true,
+      "includes_conversation_history": true,
+      "format": "json"
+    },
+    "description": "GDPR data export request"
+  },
+  {
+    "id": 20,
+    "channel": "email",
+    "identifier": "sarah@example.com",
+    "identifier_type": "email",
+    "name": "Sarah Johnson",
+    "gdpr_request": "delete_data",
+    "expected_outcome": {
+      "customer_id_found": true,
+      "data_deleted": true,
+      "conversation_history_deleted": true,
+      "identifiers_deleted": true,
+      "audit_log_created": true
+    },
+    "description": "GDPR deletion request - right to be forgotten"
+  },
+  {
+    "id": 21,
+    "channel": "whatsapp",
+    "identifier": "+14155551234",
+    "identifier_type": "phone",
+    "name": null,
+    "duplicate_check": true,
+    "expected_outcome": {
+      "customer_id_found": true,
+      "no_duplicate_created": true,
+      "existing_record_returned": true
+    },
+    "description": "Duplicate prevention - don't create duplicate records"
+  },
+  {
+    "id": 22,
+    "channel": "email",
+    "identifier": "sarah@example.com",
+    "identifier_type": "email",
+    "name": "Sarah Johnson",
+    "retention_check": true,
+    "days_since_last_contact": 95,
+    "expected_outcome": {
+      "conversation_history_expired": true,
+      "customer_profile_retained": true,
+      "history_count": 0
+    },
+    "description": "Data retention - history expired after 90 days"
+  },
+  {
+    "id": 23,
+    "channel": "whatsapp",
+    "identifier": "+14155551234",
+    "identifier_type": "phone",
+    "name": "S. Johnson",
+    "expected_outcome": {
+      "is_new_customer": false,
+      "name_variation_matched": true,
+      "full_name": "Sarah Johnson",
+      "confidence_score_min": 0.85
+    },
+    "description": "Name variation matching - initial + last name"
+  },
+  {
+    "id": 24,
+    "channel": "email",
+    "identifier": "sarah@example.com",
+    "identifier_type": "email",
+    "name": null,
+    "performance_test": true,
+    "expected_outcome": {
+      "lookup_time_ms_max": 50,
+      "history_retrieval_ms_max": 100,
+      "total_time_ms_max": 150
+    },
+    "description": "Performance test - lookup should be fast"
+  },
+  {
+    "id": 25,
+    "channel": "web_form",
+    "identifier": "sarah@example.com",
+    "identifier_type": "email",
+    "name": "Sarah Johnson",
+    "concurrent_request": true,
+    "expected_outcome": {
+      "customer_id_found": true,
+      "no_race_condition": true,
+      "consistent_result": true
+    },
+    "description": "Concurrency test - handle simultaneous requests"
+  }
+]

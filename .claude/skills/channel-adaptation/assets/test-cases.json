@@ -1,0 +1,274 @@
+[
+  {
+    "id": 1,
+    "response_text": "You can create recurring tasks by clicking the Repeat button and selecting a frequency.",
+    "target_channel": "email",
+    "customer_name": "Sarah",
+    "expected_output": {
+      "has_greeting": true,
+      "greeting_pattern": "Hi Sarah,",
+      "has_signature": true,
+      "signature_pattern": "Best regards,\\nFlowForge Support Team",
+      "tone": "formal",
+      "word_count_min": 50,
+      "word_count_max": 150
+    },
+    "description": "Basic email formatting with customer name"
+  },
+  {
+    "id": 2,
+    "response_text": "You can create recurring tasks by clicking the Repeat button and selecting a frequency.",
+    "target_channel": "whatsapp",
+    "customer_name": "Sarah",
+    "expected_output": {
+      "has_greeting": true,
+      "greeting_pattern": "Hey Sarah!",
+      "has_signature": false,
+      "tone": "casual",
+      "char_count_max": 300,
+      "uses_contractions": true
+    },
+    "description": "WhatsApp casual formatting"
+  },
+  {
+    "id": 3,
+    "response_text": "You can create recurring tasks by clicking the Repeat button and selecting a frequency.",
+    "target_channel": "web_form",
+    "customer_name": "Sarah",
+    "expected_output": {
+      "has_greeting": true,
+      "greeting_pattern": "Hello Sarah,",
+      "has_closing": true,
+      "closing_pattern": "Let us know if you need anything else!",
+      "tone": "semi-formal",
+      "word_count_min": 40,
+      "word_count_max": 100
+    },
+    "description": "Web form balanced formatting"
+  },
+  {
+    "id": 4,
+    "response_text": "To configure the API, navigate to Settings > API, click Generate New Key, copy the key and store it securely, then add the key to your request headers as Authorization: Bearer YOUR_API_KEY. You can find complete documentation at https://docs.flowforge.com/api.",
+    "target_channel": "email",
+    "customer_name": null,
+    "expected_output": {
+      "has_greeting": true,
+      "greeting_pattern": "Hi there,",
+      "has_numbered_list": true,
+      "preserves_url": true,
+      "preserves_technical_details": true
+    },
+    "description": "Email with technical content and no customer name"
+  },
+  {
+    "id": 5,
+    "response_text": "To configure the API, navigate to Settings > API, click Generate New Key, copy the key and store it securely, then add the key to your request headers as Authorization: Bearer YOUR_API_KEY. You can find complete documentation at https://docs.flowforge.com/api.",
+    "target_channel": "whatsapp",
+    "customer_name": "John",
+    "expected_output": {
+      "has_greeting": true,
+      "simplified_steps": true,
+      "char_count_max": 300,
+      "may_split_messages": true,
+      "simplifies_technical_content": true
+    },
+    "description": "WhatsApp with technical content - should simplify or split"
+  },
+  {
+    "id": 6,
+    "response_text": "Task dependencies allow you to link tasks so that one task cannot start until another is completed. This helps manage project workflows. When you create a dependency, you link two tasks together such that the dependent task cannot commence until the prerequisite task has been completed. This functionality is particularly valuable for managing complex project workflows where certain activities must occur in a specific sequence. For example, if Task B depends on Task A, Task B will remain blocked until Task A is marked as complete.",
+    "target_channel": "whatsapp",
+    "customer_name": "Sarah",
+    "expected_output": {
+      "has_greeting": true,
+      "char_count_max": 300,
+      "should_split": true,
+      "split_indicator": true,
+      "preserves_core_info": true
+    },
+    "description": "Long response requiring WhatsApp message splitting"
+  },
+  {
+    "id": 7,
+    "response_text": "If you are experiencing sync issues, try refreshing the page, clearing your browser cache, or checking your internet connection.",
+    "target_channel": "email",
+    "customer_name": "Sarah",
+    "expected_output": {
+      "has_greeting": true,
+      "has_apology": true,
+      "has_numbered_steps": true,
+      "has_follow_up_offer": true,
+      "tone": "professional"
+    },
+    "description": "Troubleshooting response for email"
+  },
+  {
+    "id": 8,
+    "response_text": "If you are experiencing sync issues, try refreshing the page, clearing your browser cache, or checking your internet connection.",
+    "target_channel": "whatsapp",
+    "customer_name": "Sarah",
+    "expected_output": {
+      "has_greeting": true,
+      "has_apology": true,
+      "uses_arrows_or_dashes": true,
+      "tone": "casual",
+      "char_count_max": 300
+    },
+    "description": "Troubleshooting response for WhatsApp"
+  },
+  {
+    "id": 9,
+    "response_text": "The API rate limit is 100 requests per minute.",
+    "target_channel": "email",
+    "customer_name": "Alex",
+    "expected_output": {
+      "preserves_exact_number": "100 requests per minute",
+      "has_greeting": true,
+      "has_signature": true
+    },
+    "description": "Content preservation - exact numbers must be preserved"
+  },
+  {
+    "id": 10,
+    "response_text": "The API rate limit is 100 requests per minute.",
+    "target_channel": "whatsapp",
+    "customer_name": "Alex",
+    "expected_output": {
+      "preserves_exact_number": "100 requests per minute",
+      "has_greeting": true,
+      "tone": "casual"
+    },
+    "description": "Content preservation in WhatsApp - exact numbers must be preserved"
+  },
+  {
+    "id": 11,
+    "response_text": "To create a task:\n1. Click the + button\n2. Fill in the title\n3. Set the due date\n4. Assign to a team member\n5. Click Save",
+    "target_channel": "email",
+    "customer_name": "Maria",
+    "expected_output": {
+      "has_greeting": true,
+      "preserves_numbered_list": true,
+      "has_signature": true,
+      "all_steps_present": 5
+    },
+    "description": "Email with numbered list - preserve all steps"
+  },
+  {
+    "id": 12,
+    "response_text": "To create a task:\n1. Click the + button\n2. Fill in the title\n3. Set the due date\n4. Assign to a team member\n5. Click Save",
+    "target_channel": "whatsapp",
+    "customer_name": "Maria",
+    "expected_output": {
+      "has_greeting": true,
+      "uses_arrows_or_compact_format": true,
+      "all_steps_present": 5,
+      "char_count_max": 300
+    },
+    "description": "WhatsApp with steps - use compact format"
+  },
+  {
+    "id": 13,
+    "response_text": "",
+    "target_channel": "email",
+    "customer_name": "Test",
+    "expected_output": {
+      "is_error": true,
+      "error_message": "No response content provided"
+    },
+    "description": "Empty response - should return error"
+  },
+  {
+    "id": 14,
+    "response_text": "Test response",
+    "target_channel": "unknown_channel",
+    "customer_name": "Test",
+    "expected_output": {
+      "defaults_to": "web_form",
+      "has_greeting": true,
+      "has_closing": true
+    },
+    "description": "Unknown channel - should default to web_form"
+  },
+  {
+    "id": 15,
+    "response_text": "You can integrate with Slack, Microsoft Teams, and Google Calendar. Each integration has different setup steps. For Slack, go to Settings > Integrations > Slack and click Connect. For Microsoft Teams, go to Settings > Integrations > Teams and follow the OAuth flow. For Google Calendar, go to Settings > Integrations > Calendar and authorize access.",
+    "target_channel": "web_form",
+    "customer_name": "David",
+    "expected_output": {
+      "has_greeting": true,
+      "has_closing": true,
+      "word_count_min": 100,
+      "word_count_max": 300,
+      "preserves_all_integrations": true
+    },
+    "description": "Web form with multiple topics - balanced detail"
+  },
+  {
+    "id": 16,
+    "response_text": "I would be happy to assist you with this matter. Please let me know if you require any additional information.",
+    "target_channel": "whatsapp",
+    "customer_name": "Emma",
+    "expected_output": {
+      "has_greeting": true,
+      "uses_contractions": true,
+      "tone": "casual",
+      "no_formal_phrases": true
+    },
+    "description": "Formal text to casual WhatsApp - tone transformation"
+  },
+  {
+    "id": 17,
+    "response_text": "Click the button and you're good to go!",
+    "target_channel": "email",
+    "customer_name": "Robert",
+    "expected_output": {
+      "has_greeting": true,
+      "has_signature": true,
+      "tone": "professional",
+      "more_formal_than_input": true
+    },
+    "description": "Casual text to formal email - tone transformation"
+  },
+  {
+    "id": 18,
+    "response_text": "To export your data, go to Settings > Data Export > Select Format (CSV or JSON) > Click Export. The file will be sent to your email within 5 minutes.",
+    "target_channel": "email",
+    "customer_name": null,
+    "expected_output": {
+      "has_greeting": true,
+      "greeting_pattern": "Hello,",
+      "has_signature": true,
+      "preserves_time_estimate": "5 minutes",
+      "preserves_format_options": true
+    },
+    "description": "Email without customer name - generic greeting"
+  },
+  {
+    "id": 19,
+    "response_text": "You can prioritize tasks using the priority field. Set it to High, Medium, or Low.",
+    "target_channel": "whatsapp",
+    "customer_name": null,
+    "expected_output": {
+      "has_greeting": true,
+      "greeting_pattern": "Hey!",
+      "preserves_priority_levels": true,
+      "char_count_max": 300
+    },
+    "description": "WhatsApp without customer name - generic casual greeting"
+  },
+  {
+    "id": 20,
+    "response_text": "Thanks for reaching out! Here's how to set up two-factor authentication: First, go to your account settings and click on Security. Then, enable Two-Factor Authentication and scan the QR code with your authenticator app. Finally, enter the verification code to complete setup. You'll need to use your authenticator app every time you log in.",
+    "target_channel": "web_form",
+    "customer_name": "Lisa",
+    "expected_output": {
+      "has_greeting": true,
+      "has_closing": true,
+      "word_count_min": 150,
+      "word_count_max": 300,
+      "preserves_security_steps": true,
+      "tone": "semi-formal"
+    },
+    "description": "Web form with security instructions - clear and complete"
+  }
+]

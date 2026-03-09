@@ -1,0 +1,111 @@
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --black: #0a0a0a;
+  --soft: #111111;
+  --card: #161616;
+  --border: #222222;
+  --orange: #FF6B00;
+  --bright: #FF8C42;
+  --deep: #FF4500;
+  --white: #FFFFFF;
+  --muted: #888888;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--black);
+  color: var(--white);
+  font-family: 'DM Sans', sans-serif;
+  overflow-x: hidden;
+}
+
+.font-display { font-family: 'Bebas Neue', sans-serif; letter-spacing: 0.02em; }
+.font-mono { font-family: 'JetBrains Mono', monospace; }
+
+/* Grid background */
+.grid-bg {
+  background-image:
+    linear-gradient(rgba(255,107,0,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,107,0,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+
+/* Orange glow effects */
+.glow-orange {
+  box-shadow: 0 0 30px rgba(255,107,0,0.3), 0 0 60px rgba(255,107,0,0.1);
+}
+.glow-orange-sm {
+  box-shadow: 0 0 15px rgba(255,107,0,0.25);
+}
+.text-glow {
+  text-shadow: 0 0 40px rgba(255,107,0,0.5);
+}
+
+/* Glassmorphism */
+.glass {
+  background: rgba(22,22,22,0.6);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255,107,0,0.12);
+}
+.glass:hover {
+  border-color: rgba(255,107,0,0.4);
+  box-shadow: 0 0 30px rgba(255,107,0,0.15);
+  transition: all 0.3s ease;
+}
+
+/* Orange gradient text */
+.gradient-text {
+  background: linear-gradient(135deg, #FF6B00 0%, #FF8C42 50%, #FF4500 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* CTA Button */
+.btn-primary {
+  background: linear-gradient(135deg, #FF6B00, #FF4500);
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  font-weight: 600;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+/* Hover shimmer layer — kept BELOW text via z-index */
+.btn-primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(135deg, #FF8C42, #FF6B00);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+/* All direct children (text, spans, svgs) stay above the overlay */
+.btn-primary > *,
+.btn-primary > span { position: relative; z-index: 1; color: #ffffff; }
+.btn-primary:hover::before { opacity: 1; }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(255,107,0,0.4); }
+.btn-primary:active { transform: translateY(0); }
+/* Ensure plain text node is also visible — wrap with a pseudo z-index reset */
+.btn-primary:focus { outline: 2px solid rgba(255,107,0,0.5); outline-offset: 2px; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--soft); }
+::-webkit-scrollbar-thumb { background: var(--orange); border-radius: 2px; }
+
+/* Status badges */
+.badge-resolved { background: rgba(34,197,94,0.15); color: #4ade80; border: 1px solid rgba(34,197,94,0.3); }
+.badge-escalated { background: rgba(255,107,0,0.15); color: #FF8C42; border: 1px solid rgba(255,107,0,0.3); }
+.badge-open { background: rgba(59,130,246,0.15); color: #60a5fa; border: 1px solid rgba(59,130,246,0.3); }

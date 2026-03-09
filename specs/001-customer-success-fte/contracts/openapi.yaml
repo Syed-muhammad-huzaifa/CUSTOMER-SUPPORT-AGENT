@@ -1,0 +1,519 @@
+openapi: 3.1.0
+info:
+  title: Customer Success FTE API
+  description: |
+    REST API for Customer Success AI agent handling multi-channel customer support.
+
+    Supports three channels:
+    - Email (Gmail via Pub/Sub webhooks)
+    - WhatsApp (Twilio webhooks)
+    - Web Form (direct submission)
+  version: 1.0.0
+  contact:
+    name: FlowForge Support
+    email: support@flowforge.app
+
+servers:
+  - url: http://localhost:8000
+    description: Local development
+  - url: https://api.flowforge.app
+    description: Production
+
+tags:
+  - name: webhooks
+    description: Channel webhook endpoints
+  - name: support
+    description: Public support endpoints
+  - name: health
+    description: Health check endpoints
+
+paths:
+  /webhooks/gmail:
+    post:
+      tags:
+        - webhooks
+      summary: Gmail Pub/Sub webhook
+      description: |
+        Receives Gmail push notifications from Google Cloud Pub/Sub.
+        Validates signature and publishes to Kafka for processing.
+      operationId: gmailWebhook
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PubSubMessage'
+      responses:
+        '200':
+          description: Message received and queued
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Invalid signature
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /webhooks/twilio:
+    post:
+      tags:
+        - webhooks
+      summary: Twilio WhatsApp webhook
+      description: |
+        Receives WhatsApp messages from Twilio.
+        Validates signature, handles message bursts, and publishes to Kafka.
+      operationId: twilioWebhook
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TwilioWebhookPayload'
+      responses:
+        '200':
+          description: Message received and queued
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+        '403':
+          description: Invalid signature
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /support/submit:
+    post:
+      tags:
+        - support
+      summary: Submit web form
+      description: |
+        Submit a support request via web form.
+        Creates ticket and returns ticket ID for status tracking.
+      operationId: submitSupportForm
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupportFormSubmission'
+      responses:
+        '200':
+          description: Form submitted successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportFormResponse'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /support/status/{ticket_id}:
+    get:
+      tags:
+        - support
+      summary: Get ticket status
+      description: |
+        Retrieve current status and history of a support ticket.
+        Public endpoint - no authentication required.
+      operationId: getTicketStatus
+      parameters:
+        - name: ticket_id
+          in: path
+          required: true
+          description: Ticket ID (UUID)
+          schema:
+            type: string
+            format: uuid
+            example: 550e8400-e29b-41d4-a716-446655440000
+      responses:
+        '200':
+          description: Ticket status retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketStatus'
+        '404':
+          description: Ticket not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /health:
+    get:
+      tags:
+        - health
+      summary: Liveness probe
+      description: |
+        Kubernetes liveness probe.
+        Returns 200 if process is alive.
+      operationId: healthLiveness
+      responses:
+        '200':
+          description: Service is alive
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  version:
+                    type: string
+                    example: 1.0.0
+                  uptime:
+                    type: integer
+                    description: Uptime in seconds
+                    example: 3600
+
+  /health/ready:
+    get:
+      tags:
+        - health
+      summary: Readiness probe
+      description: |
+        Kubernetes readiness probe.
+        Returns 200 if service can accept traffic.
+        Checks database and Kafka connectivity.
+      operationId: healthReadiness
+      responses:
+        '200':
+          description: Service is ready
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ready
+                  checks:
+                    type: object
+                    properties:
+                      database:
+                        type: string
+                        example: ok
+                      kafka:
+                        type: string
+                        example: ok
+        '503':
+          description: Service not ready
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: not_ready
+                  checks:
+                    type: object
+                    properties:
+                      database:
+                        type: string
+                        example: error
+                      kafka:
+                        type: string
+                        example: ok
+                  error:
+                    type: string
+                    example: Database connection failed
+
+components:
+  schemas:
+    PubSubMessage:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: object
+          required:
+            - data
+            - messageId
+          properties:
+            data:
+              type: string
+              format: byte
+              description: Base64-encoded message data
+            messageId:
+              type: string
+              description: Unique message ID
+            publishTime:
+              type: string
+              format: date-time
+            attributes:
+              type: object
+              additionalProperties:
+                type: string
+        subscription:
+          type: string
+          description: Pub/Sub subscription name
+
+    TwilioWebhookPayload:
+      type: object
+      required:
+        - From
+        - Body
+        - MessageSid
+      properties:
+        From:
+          type: string
+          description: Sender phone number (format whatsapp:+14155551234)
+          example: whatsapp:+14155551234
+        To:
+          type: string
+          description: Recipient phone number
+          example: whatsapp:+14155238886
+        Body:
+          type: string
+          description: Message text
+          example: How do I create a task?
+        MessageSid:
+          type: string
+          description: Unique message ID
+          example: SM1234567890abcdef
+        NumMedia:
+          type: string
+          description: Number of media attachments
+          example: "0"
+        ProfileName:
+          type: string
+          description: WhatsApp profile name
+          example: John Doe
+
+    SupportFormSubmission:
+      type: object
+      required:
+        - email
+        - subject
+        - message
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Customer name
+          example: Sarah Johnson
+        email:
+          type: string
+          format: email
+          description: Customer email address
+          example: sarah@example.com
+        subject:
+          type: string
+          minLength: 5
+          maxLength: 200
+          description: Issue subject
+          example: Help with API authentication
+        category:
+          type: string
+          enum:
+            - general
+            - technical
+            - billing
+            - feedback
+            - bug_report
+          description: Issue category
+          example: technical
+        message:
+          type: string
+          minLength: 10
+          maxLength: 5000
+          description: Detailed message
+          example: I'm having trouble authenticating with the API. I've tried using my API key but keep getting 401 errors.
+
+    SupportFormResponse:
+      type: object
+      required:
+        - ticket_id
+        - conversation_id
+        - status
+      properties:
+        ticket_id:
+          type: string
+          format: uuid
+          description: Generated ticket ID (UUID)
+          example: 550e8400-e29b-41d4-a716-446655440000
+        conversation_id:
+          type: string
+          format: uuid
+          description: Associated conversation ID
+          example: 660e8400-e29b-41d4-a716-446655440001
+        status:
+          type: string
+          enum:
+            - received
+            - processing
+          example: received
+        estimated_response_time:
+          type: string
+          description: Estimated response time
+          example: within 30 seconds
+        message:
+          type: string
+          description: Confirmation message
+          example: Thank you for contacting FlowForge support. We've received your request and will respond shortly.
+
+    TicketStatus:
+      type: object
+      required:
+        - ticket_id
+        - conversation_id
+        - status
+        - created_at
+      properties:
+        ticket_id:
+          type: string
+          format: uuid
+          example: 550e8400-e29b-41d4-a716-446655440000
+        conversation_id:
+          type: string
+          format: uuid
+          example: 660e8400-e29b-41d4-a716-446655440001
+        customer_email:
+          type: string
+          format: email
+          example: sarah@example.com
+        category:
+          type: string
+          example: technical
+        priority:
+          type: string
+          enum:
+            - low
+            - medium
+            - high
+            - urgent
+            - critical
+          example: medium
+        source_channel:
+          type: string
+          enum:
+            - email
+            - whatsapp
+            - web_form
+          example: web_form
+        status:
+          type: string
+          enum:
+            - open
+            - in_progress
+            - resolved
+            - closed
+          example: in_progress
+        created_at:
+          type: string
+          format: date-time
+          example: 2026-03-02T10:30:00Z
+        resolved_at:
+          type: string
+          format: date-time
+          nullable: true
+          example: null
+        resolution_notes:
+          type: string
+          nullable: true
+          example: null
+        conversation_status:
+          type: string
+          enum:
+            - active
+            - resolved
+            - escalated
+            - closed
+          description: Status of associated conversation
+          example: active
+        escalated_to:
+          type: string
+          nullable: true
+          description: Human agent assigned (if escalated)
+          example: null
+        messages:
+          type: array
+          description: Conversation history
+          items:
+            type: object
+            properties:
+              role:
+                type: string
+                enum:
+                  - customer
+                  - agent
+                  - system
+                example: agent
+              direction:
+                type: string
+                enum:
+                  - inbound
+                  - outbound
+                example: outbound
+              channel:
+                type: string
+                enum:
+                  - email
+                  - whatsapp
+                  - web_form
+                example: email
+              content:
+                type: string
+                example: Thank you for reaching out! To authenticate with the API, you'll need to include your API key in the Authorization header...
+              timestamp:
+                type: string
+                format: date-time
+                example: 2026-03-02T10:31:30Z
+
+    Error:
+      type: object
+      required:
+        - error
+        - message
+      properties:
+        error:
+          type: string
+          description: Error code
+          example: validation_error
+        message:
+          type: string
+          description: Human-readable error message
+          example: Email address is required
+        details:
+          type: object
+          description: Additional error details
+          additionalProperties: true
+
+  securitySchemes:
+    WebhookSignature:
+      type: apiKey
+      in: header
+      name: X-Twilio-Signature
+      description: Twilio webhook signature for request validation

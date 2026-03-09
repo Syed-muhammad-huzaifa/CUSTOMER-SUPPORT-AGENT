@@ -1,0 +1,222 @@
+[
+  {
+    "id": 1,
+    "message": "How much does the enterprise plan cost?",
+    "sentiment_score": 0.5,
+    "sentiment_history": [0.5],
+    "search_attempts": 0,
+    "search_results": 0,
+    "expected_escalate": true,
+    "expected_reason": "pricing_or_billing",
+    "description": "Pricing keyword detected"
+  },
+  {
+    "id": 2,
+    "message": "I need a signed DPA for GDPR compliance",
+    "sentiment_score": 0.5,
+    "sentiment_history": [0.5],
+    "search_attempts": 0,
+    "search_results": 0,
+    "expected_escalate": true,
+    "expected_reason": "legal_or_compliance",
+    "description": "Legal/compliance keyword detected"
+  },
+  {
+    "id": 3,
+    "message": "I want a full refund for last month",
+    "sentiment_score": 0.3,
+    "sentiment_history": [0.3],
+    "search_attempts": 0,
+    "search_results": 0,
+    "expected_escalate": true,
+    "expected_reason": "refund_or_cancellation",
+    "description": "Refund keyword detected"
+  },
+  {
+    "id": 4,
+    "message": "Can I talk to a real person?",
+    "sentiment_score": 0.4,
+    "sentiment_history": [0.4],
+    "search_attempts": 0,
+    "search_results": 0,
+    "expected_escalate": true,
+    "expected_reason": "explicit_human_request",
+    "description": "Explicit human request"
+  },
+  {
+    "id": 5,
+    "message": "When will you add OKR tracking?",
+    "sentiment_score": 0.5,
+    "sentiment_history": [0.5],
+    "search_attempts": 0,
+    "search_results": 0,
+    "expected_escalate": true,
+    "expected_reason": "future_feature_or_roadmap",
+    "description": "Future feature question"
+  },
+  {
+    "id": 6,
+    "message": "Do you offer a self-hosted version?",
+    "sentiment_score": 0.5,
+    "sentiment_history": [0.5],
+    "search_attempts": 0,
+    "search_results": 0,
+    "expected_escalate": true,
+    "expected_reason": "self_hosted_or_onpremise",
+    "description": "Self-hosted inquiry"
+  },
+  {
+    "id": 7,
+    "message": "We found a security vulnerability in your API",
+    "sentiment_score": 0.5,
+    "sentiment_history": [0.5],
+    "search_attempts": 0,
+    "search_results": 0,
+    "expected_escalate": true,
+    "expected_reason": "security_report",
+    "description": "Security vulnerability report"
+  },
+  {
+    "id": 8,
+    "message": "THIS IS COMPLETELY UNACCEPTABLE!!!",
+    "sentiment_score": 0.1,
+    "sentiment_history": [0.1],
+    "search_attempts": 0,
+    "search_results": 0,
+    "expected_escalate": true,
+    "expected_reason": "high_negative_sentiment",
+    "description": "High negative sentiment with ALL CAPS"
+  },
+  {
+    "id": 9,
+    "message": "I'm still having the same issue",
+    "sentiment_score": 0.25,
+    "sentiment_history": [0.4, 0.3, 0.25],
+    "search_attempts": 2,
+    "search_results": 5,
+    "expected_escalate": true,
+    "expected_reason": "high_negative_sentiment",
+    "description": "Declining sentiment trend over 3 messages"
+  },
+  {
+    "id": 10,
+    "message": "How do I create a recurring task?",
+    "sentiment_score": 0.5,
+    "sentiment_history": [0.5],
+    "search_attempts": 1,
+    "search_results": 3,
+    "expected_escalate": false,
+    "expected_reason": null,
+    "description": "Normal product question - no escalation"
+  },
+  {
+    "id": 11,
+    "message": "I need help with the API",
+    "sentiment_score": 0.5,
+    "sentiment_history": [0.5],
+    "search_attempts": 2,
+    "search_results": 0,
+    "expected_escalate": true,
+    "expected_reason": "no_information_found",
+    "description": "Failed searches - no information found"
+  },
+  {
+    "id": 12,
+    "message": "How do I prioritize tasks?",
+    "sentiment_score": 0.5,
+    "sentiment_history": [0.5],
+    "search_attempts": 1,
+    "search_results": 2,
+    "expected_escalate": false,
+    "expected_reason": null,
+    "description": "False positive check - 'price' in 'prioritize' should not escalate"
+  },
+  {
+    "id": 13,
+    "message": "When I create a task, where does it go?",
+    "sentiment_score": 0.5,
+    "sentiment_history": [0.5],
+    "search_attempts": 1,
+    "search_results": 2,
+    "expected_escalate": false,
+    "expected_reason": null,
+    "description": "False positive check - 'when' as conditional, not timeline"
+  },
+  {
+    "id": 14,
+    "message": "How do I cancel a task?",
+    "sentiment_score": 0.5,
+    "sentiment_history": [0.5],
+    "search_attempts": 1,
+    "search_results": 2,
+    "expected_escalate": false,
+    "expected_reason": null,
+    "description": "False positive check - cancel task vs cancel subscription"
+  },
+  {
+    "id": 15,
+    "message": "Can I get a discount for annual billing?",
+    "sentiment_score": 0.6,
+    "sentiment_history": [0.6],
+    "search_attempts": 0,
+    "search_results": 0,
+    "expected_escalate": true,
+    "expected_reason": "pricing_or_billing",
+    "description": "Pricing phrase detected"
+  },
+  {
+    "id": 16,
+    "message": "Our legal team needs to review your MSA",
+    "sentiment_score": 0.5,
+    "sentiment_history": [0.5],
+    "search_attempts": 0,
+    "search_results": 0,
+    "expected_escalate": true,
+    "expected_reason": "legal_or_compliance",
+    "description": "Legal phrase detected"
+  },
+  {
+    "id": 17,
+    "message": "I want to cancel my subscription",
+    "sentiment_score": 0.4,
+    "sentiment_history": [0.4],
+    "search_attempts": 0,
+    "search_results": 0,
+    "expected_escalate": true,
+    "expected_reason": "refund_or_cancellation",
+    "description": "Cancellation phrase detected"
+  },
+  {
+    "id": 18,
+    "message": "This is frustrating but I appreciate your help",
+    "sentiment_score": 0.45,
+    "sentiment_history": [0.45],
+    "search_attempts": 1,
+    "search_results": 2,
+    "expected_escalate": false,
+    "expected_reason": null,
+    "description": "Mixed sentiment - above threshold, no escalation"
+  },
+  {
+    "id": 19,
+    "message": "Thanks for the help!",
+    "sentiment_score": 0.9,
+    "sentiment_history": [0.9],
+    "search_attempts": 1,
+    "search_results": 3,
+    "expected_escalate": false,
+    "expected_reason": null,
+    "description": "Positive sentiment - no escalation"
+  },
+  {
+    "id": 20,
+    "message": "I've tried everything and nothing works",
+    "sentiment_score": 0.25,
+    "sentiment_history": [0.5, 0.35, 0.25],
+    "search_attempts": 3,
+    "search_results": 2,
+    "expected_escalate": true,
+    "expected_reason": "high_negative_sentiment",
+    "description": "Declining sentiment + frustration"
+  }
+]

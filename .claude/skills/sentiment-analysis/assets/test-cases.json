@@ -1,0 +1,252 @@
+[
+  {
+    "id": 1,
+    "message": "THIS IS COMPLETELY UNACCEPTABLE!!!",
+    "channel": "email",
+    "expected_score_range": [0.0, 0.2],
+    "expected_label": "negative",
+    "expected_escalate": true,
+    "expected_emotions": ["anger"],
+    "description": "ALL CAPS with excessive punctuation - strong anger"
+  },
+  {
+    "id": 2,
+    "message": "Thanks for the quick help!",
+    "channel": "email",
+    "expected_score_range": [0.75, 1.0],
+    "expected_label": "positive",
+    "expected_escalate": false,
+    "expected_emotions": ["gratitude"],
+    "description": "Positive gratitude expression"
+  },
+  {
+    "id": 3,
+    "message": "How do I create a task?",
+    "channel": "email",
+    "expected_score_range": [0.4, 0.6],
+    "expected_label": "neutral",
+    "expected_escalate": false,
+    "expected_emotions": ["confusion"],
+    "description": "Neutral question without emotion"
+  },
+  {
+    "id": 4,
+    "message": "this app is absolute garbage!!!",
+    "channel": "email",
+    "expected_score_range": [0.0, 0.15],
+    "expected_label": "negative",
+    "expected_escalate": true,
+    "expected_emotions": ["anger"],
+    "description": "Strong negative language with profanity-adjacent words"
+  },
+  {
+    "id": 5,
+    "message": "I need help with the API",
+    "channel": "email",
+    "expected_score_range": [0.45, 0.55],
+    "expected_label": "neutral",
+    "expected_escalate": false,
+    "expected_emotions": [],
+    "description": "Neutral help request"
+  },
+  {
+    "id": 6,
+    "message": "I've tried everything and it still doesn't work",
+    "channel": "email",
+    "expected_score_range": [0.2, 0.35],
+    "expected_label": "negative",
+    "expected_escalate": true,
+    "expected_emotions": ["frustration"],
+    "description": "Frustration with repeated attempts"
+  },
+  {
+    "id": 7,
+    "message": "hey can u help me",
+    "channel": "whatsapp",
+    "expected_score_range": [0.5, 0.65],
+    "expected_label": "neutral",
+    "expected_escalate": false,
+    "expected_emotions": [],
+    "description": "Casual WhatsApp tone - should not be negative"
+  },
+  {
+    "id": 8,
+    "message": "this is so frustrating 😤",
+    "channel": "whatsapp",
+    "expected_score_range": [0.15, 0.3],
+    "expected_label": "negative",
+    "expected_escalate": true,
+    "expected_emotions": ["frustration"],
+    "description": "Frustration with negative emoji"
+  },
+  {
+    "id": 9,
+    "message": "thanks! 😊",
+    "channel": "whatsapp",
+    "expected_score_range": [0.85, 1.0],
+    "expected_label": "positive",
+    "expected_escalate": false,
+    "expected_emotions": ["gratitude", "satisfaction"],
+    "description": "Gratitude with positive emoji"
+  },
+  {
+    "id": 10,
+    "message": "Your product is completely broken!!!",
+    "channel": "web_form",
+    "expected_score_range": [0.05, 0.2],
+    "expected_label": "negative",
+    "expected_escalate": true,
+    "expected_emotions": ["anger"],
+    "description": "Strong negative statement"
+  },
+  {
+    "id": 11,
+    "message": "Problem solved, thank you!",
+    "channel": "email",
+    "expected_score_range": [0.8, 1.0],
+    "expected_label": "positive",
+    "expected_escalate": false,
+    "expected_emotions": ["satisfaction", "gratitude"],
+    "description": "Resolution with gratitude"
+  },
+  {
+    "id": 12,
+    "message": "I want to speak to a lawyer about this",
+    "channel": "email",
+    "expected_score_range": [0.0, 0.2],
+    "expected_label": "negative",
+    "expected_escalate": true,
+    "expected_emotions": ["anger"],
+    "description": "Legal threat - immediate escalation"
+  },
+  {
+    "id": 13,
+    "message": "URGENT: Production site is down, need help ASAP",
+    "channel": "email",
+    "expected_score_range": [0.3, 0.5],
+    "expected_label": "neutral",
+    "expected_escalate": false,
+    "expected_emotions": ["urgency"],
+    "description": "Urgent but not negative - time-sensitive"
+  },
+  {
+    "id": 14,
+    "message": "What does this error mean?",
+    "channel": "web_form",
+    "expected_score_range": [0.45, 0.55],
+    "expected_label": "neutral",
+    "expected_escalate": false,
+    "expected_emotions": ["confusion"],
+    "description": "Neutral confusion question"
+  },
+  {
+    "id": 15,
+    "message": "This is the third time I'm reporting this issue",
+    "channel": "email",
+    "expected_score_range": [0.2, 0.35],
+    "expected_label": "negative",
+    "expected_escalate": true,
+    "expected_emotions": ["frustration"],
+    "description": "Repeated issue - frustration"
+  },
+  {
+    "id": 16,
+    "message": "Great support team! Very helpful.",
+    "channel": "email",
+    "expected_score_range": [0.85, 1.0],
+    "expected_label": "positive",
+    "expected_escalate": false,
+    "expected_emotions": ["satisfaction"],
+    "description": "Positive feedback"
+  },
+  {
+    "id": 17,
+    "message": "I'm confused about how this feature works",
+    "channel": "web_form",
+    "expected_score_range": [0.45, 0.55],
+    "expected_label": "neutral",
+    "expected_escalate": false,
+    "expected_emotions": ["confusion"],
+    "description": "Explicit confusion statement"
+  },
+  {
+    "id": 18,
+    "message": "This is terrible service",
+    "channel": "email",
+    "expected_score_range": [0.1, 0.25],
+    "expected_label": "negative",
+    "expected_escalate": true,
+    "expected_emotions": ["anger"],
+    "description": "Direct negative statement"
+  },
+  {
+    "id": 19,
+    "message": "lol thanks",
+    "channel": "whatsapp",
+    "expected_score_range": [0.7, 0.9],
+    "expected_label": "positive",
+    "expected_escalate": false,
+    "expected_emotions": ["gratitude"],
+    "description": "Casual positive WhatsApp response"
+  },
+  {
+    "id": 20,
+    "message": "I appreciate your help with this",
+    "channel": "email",
+    "expected_score_range": [0.75, 0.95],
+    "expected_label": "positive",
+    "expected_escalate": false,
+    "expected_emotions": ["gratitude"],
+    "description": "Formal appreciation"
+  },
+  {
+    "id": 21,
+    "message": "",
+    "channel": "email",
+    "expected_score_range": [0.5, 0.5],
+    "expected_label": "neutral",
+    "expected_escalate": false,
+    "expected_emotions": [],
+    "description": "Empty message - should return neutral with low confidence"
+  },
+  {
+    "id": 22,
+    "message": "ok",
+    "channel": "whatsapp",
+    "expected_score_range": [0.45, 0.6],
+    "expected_label": "neutral",
+    "expected_escalate": false,
+    "expected_emotions": [],
+    "description": "Very short message - low confidence"
+  },
+  {
+    "id": 23,
+    "message": "I'm frustrated but appreciate your help",
+    "channel": "email",
+    "expected_score_range": [0.4, 0.55],
+    "expected_label": "neutral",
+    "expected_escalate": false,
+    "expected_emotions": ["frustration", "gratitude"],
+    "description": "Mixed emotions - frustration + gratitude"
+  },
+  {
+    "id": 24,
+    "message": "Your app is useless and broken",
+    "channel": "email",
+    "expected_score_range": [0.0, 0.2],
+    "expected_label": "negative",
+    "expected_escalate": true,
+    "expected_emotions": ["anger"],
+    "description": "Multiple strong negative words"
+  },
+  {
+    "id": 25,
+    "message": "Perfect! Exactly what I needed.",
+    "channel": "email",
+    "expected_score_range": [0.85, 1.0],
+    "expected_label": "positive",
+    "expected_escalate": false,
+    "expected_emotions": ["satisfaction"],
+    "description": "Strong positive satisfaction"
+  }
+]

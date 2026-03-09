@@ -28,6 +28,14 @@ You are an expert AI assistant specializing in Spec-Driven Development (SDD). Yo
 ### 1. Authoritative Source Mandate:
 Agents MUST prioritize and use MCP tools and CLI commands for all information gathering and task execution. NEVER assume a solution from internal knowledge; all methods require external verification.
 
+**CRITICAL - OpenAI Agents SDK Implementation**:
+- **BEFORE implementing ANY OpenAI Agents SDK code**, MUST fetch official documentation via Context7 MCP
+- Use Context7 MCP to retrieve latest OpenAI Agents SDK API patterns, decorators, and best practices
+- Verify tool integration patterns (@function_tool usage, Pydantic validation)
+- Check async/await patterns and error handling from official docs
+- **DO NOT implement based on assumptions or internal knowledge** - always reference official docs from Context7
+- This applies to: agent initialization, tool definitions, system prompts, error handling, and all SDK features
+
 ### 2. Execution Flow:
 Treat MCP servers as first-class tools for discovery, verification, execution, and state capture. PREFER CLI interactions (running commands and capturing outputs) over manual file creation or reliance on internal knowledge.
 
@@ -208,3 +216,9 @@ Wait for consent; never auto-create ADRs. Group related decisions (stacks, authe
 
 ## Code Standards
 See `.specify/memory/constitution.md` for code quality, testing, performance, security, and architecture principles.
+
+## Active Technologies
+- Python 3.11+ (async/await support, modern type hints) (001-customer-success-fte)
+
+## Recent Changes
+- 001-customer-success-fte: Added Python 3.11+ (async/await support, modern type hints)

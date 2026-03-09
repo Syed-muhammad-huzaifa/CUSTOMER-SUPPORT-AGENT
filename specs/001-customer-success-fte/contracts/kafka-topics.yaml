@@ -1,0 +1,655 @@
+# Kafka Topics & Event Schemas
+
+**Feature**: Customer Success FTE
+**Date**: 2026-03-02
+**Purpose**: Define Kafka topics, partitioning strategy, and event schemas
+
+---
+
+## Topic Overview
+
+| Topic | Partitions | Replication | Retention | Purpose |
+|-------|------------|-------------|-----------|---------|
+| customer-messages-inbound | 10 | 3 | 7 days | All incoming customer messages |
+| agent-responses-outbound | 10 | 3 | 7 days | Agent responses to send |
+| escalations | 5 | 3 | 30 days | Escalated tickets |
+| metrics | 3 | 3 | 90 days | Performance metrics |
+
+---
+
+## Topic: customer-messages-inbound
+
+**Purpose**: Unified intake for all customer messages across channels
+
+**Partitioning Strategy**: By `customer_id` (ensures message ordering per customer)
+
+**Producers**:
+- Gmail webhook handler
+- Twilio webhook handler
+- Web form API
+
+**Consumers**:
+- Agent worker pods (consumer group: `agent-workers`)
+
+**Configuration**:
+```yaml
+name: customer-messages-inbound
+partitions: 10
+replication_factor: 3
+retention_ms: 604800000  # 7 days
+cleanup_policy: delete
+compression_type: snappy
+min_insync_replicas: 2
+```
+
+**Event Schema**:
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["message_id", "channel", "content", "metadata", "timestamp"],
+  "properties": {
+    "message_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Unique message identifier"
+    },
+    "customer_id": {
+      "type": ["string", "null"],
+      "format": "uuid",
+      "description": "Customer UUID (null if not yet identified)"
+    },
+    "channel": {
+      "type": "string",
+      "enum": ["email", "whatsapp", "web_form"],
+      "description": "Source channel"
+    },
+    "content": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 10000,
+      "description": "Message text content"
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Channel-specific metadata",
+      "properties": {
+        "email": {
+          "type": ["string", "null"],
+          "format": "email",
+          "description": "Customer email address"
+        },
+        "phone": {
+          "type": ["string", "null"],
+          "pattern": "^\\+[1-9]\\d{1,14}$",
+          "description": "Customer phone (E.164 format)"
+        },
+        "name": {
+          "type": ["string", "null"],
+          "description": "Customer name"
+        },
+        "subject": {
+          "type": ["string", "null"],
+          "description": "Email subject or form subject"
+        },
+        "category": {
+          "type": ["string", "null"],
+          "enum": ["general", "technical", "billing", "feedback", "bug_report", null],
+          "description": "Web form category"
+        },
+        "gmail_message_id": {
+          "type": ["string", "null"],
+          "description": "Gmail message ID (for threading)"
+        },
+        "twilio_message_sid": {
+          "type": ["string", "null"],
+          "description": "Twilio message SID"
+        }
+      }
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Message received timestamp (ISO 8601)"
+    }
+  }
+}
+```
+
+**Example Event**:
+```json
+{
+  "message_id": "550e8400-e29b-41d4-a716-446655440000",
+  "customer_id": null,
+  "channel": "web_form",
+  "content": "How do I create a recurring task in FlowForge?",
+  "metadata": {
+    "email": "sarah@example.com",
+    "phone": null,
+    "name": "Sarah Johnson",
+    "subject": "Help with recurring tasks",
+    "category": "technical",
+    "gmail_message_id": null,
+    "twilio_message_sid": null
+  },
+  "timestamp": "2026-03-02T10:30:00Z"
+}
+```
+
+---
+
+## Topic: agent-responses-outbound
+
+**Purpose**: Agent-generated responses ready to send via channels
+
+**Partitioning Strategy**: By `customer_id` (maintains ordering)
+
+**Producers**:
+- Agent worker pods
+
+**Consumers**:
+- Gmail sender service
+- Twilio sender service
+- Web form response handler
+
+**Configuration**:
+```yaml
+name: agent-responses-outbound
+partitions: 10
+replication_factor: 3
+retention_ms: 604800000  # 7 days
+cleanup_policy: delete
+compression_type: snappy
+min_insync_replicas: 2
+```
+
+**Event Schema**:
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["response_id", "ticket_id", "conversation_id", "customer_id", "channel", "response_text", "timestamp"],
+  "properties": {
+    "response_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Unique response identifier"
+    },
+    "ticket_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Ticket ID (UUID)"
+    },
+    "conversation_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Conversation ID (UUID)"
+    },
+    "customer_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Customer UUID"
+    },
+    "channel": {
+      "type": "string",
+      "enum": ["email", "whatsapp", "web_form"],
+      "description": "Target channel"
+    },
+    "response_text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 10000,
+      "description": "Formatted response text"
+    },
+    "escalated_to": {
+      "type": ["string", "null"],
+      "description": "Human agent assigned (if escalated)"
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Channel-specific delivery metadata",
+      "properties": {
+        "to_email": {
+          "type": ["string", "null"],
+          "format": "email"
+        },
+        "to_phone": {
+          "type": ["string", "null"],
+          "pattern": "^\\+[1-9]\\d{1,14}$"
+        },
+        "subject": {
+          "type": ["string", "null"],
+          "description": "Email subject"
+        },
+        "in_reply_to": {
+          "type": ["string", "null"],
+          "description": "Gmail message ID for threading"
+        },
+        "split_messages": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "string"
+          },
+          "description": "WhatsApp message parts (if split)"
+        }
+      }
+    },
+    "sentiment_score": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Customer sentiment score"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Response generated timestamp"
+    }
+  }
+}
+```
+
+**Example Event**:
+```json
+{
+  "response_id": "660e8400-e29b-41d4-a716-446655440001",
+  "ticket_id": "550e8400-e29b-41d4-a716-446655440000",
+  "conversation_id": "770e8400-e29b-41d4-a716-446655440002",
+  "customer_id": "880e8400-e29b-41d4-a716-446655440003",
+  "channel": "email",
+  "response_text": "Hi Sarah,\n\nThanks for reaching out about recurring tasks!\n\nCurrently, FlowForge doesn't support native recurring tasks. However, you can achieve similar functionality using our automation rules:\n\n1. Create a template task\n2. Set up an automation rule to duplicate it on a schedule\n3. Configure the rule trigger (daily, weekly, monthly)\n\nWould you like me to walk you through setting this up?\n\nBest regards,\nFlowForge AI Support Team",
+  "escalated_to": null,
+  "metadata": {
+    "to_email": "sarah@example.com",
+    "to_phone": null,
+    "subject": "Re: Help with recurring tasks",
+    "in_reply_to": null,
+    "split_messages": null
+  },
+  "sentiment_score": 0.75,
+  "timestamp": "2026-03-02T10:31:30Z"
+}
+```
+
+---
+
+## Topic: escalations
+
+**Purpose**: Track tickets escalated to human agents
+
+**Partitioning Strategy**: By `ticket_id`
+
+**Producers**:
+- Agent worker pods
+
+**Consumers**:
+- Human agent dashboard
+- Alerting system
+- Escalation router
+
+**Configuration**:
+```yaml
+name: escalations
+partitions: 5
+replication_factor: 3
+retention_ms: 2592000000  # 30 days
+cleanup_policy: delete
+compression_type: snappy
+min_insync_replicas: 2
+```
+
+**Event Schema**:
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["escalation_id", "ticket_id", "conversation_id", "customer_id", "reason_code", "urgency", "timestamp"],
+  "properties": {
+    "escalation_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Escalation event ID"
+    },
+    "ticket_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Ticket ID (UUID)"
+    },
+    "conversation_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Conversation ID (UUID)"
+    },
+    "customer_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Customer UUID"
+    },
+    "reason_code": {
+      "type": "string",
+      "enum": [
+        "pricing_or_billing",
+        "refund_or_cancellation",
+        "legal_or_compliance",
+        "security_report",
+        "explicit_human_request",
+        "abusive_language",
+        "high_negative_sentiment",
+        "no_information_found",
+        "complex_technical_issue",
+        "account_deletion_or_export",
+        "future_feature_or_roadmap",
+        "language_barrier",
+        "conversation_length_exceeded",
+        "conversation_loop",
+        "malformed_input"
+      ],
+      "description": "Escalation reason code"
+    },
+    "urgency": {
+      "type": "string",
+      "enum": ["low", "medium", "high", "urgent", "critical"],
+      "description": "Escalation urgency level"
+    },
+    "customer_context": {
+      "type": "object",
+      "description": "Customer context for human agent",
+      "properties": {
+        "name": {
+          "type": ["string", "null"]
+        },
+        "email": {
+          "type": ["string", "null"]
+        },
+        "phone": {
+          "type": ["string", "null"]
+        },
+        "total_tickets": {
+          "type": "integer"
+        },
+        "avg_sentiment": {
+          "type": ["number", "null"]
+        },
+        "conversation_history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "sender": {
+                "type": "string",
+                "enum": ["customer", "agent", "system"]
+              },
+              "content": {
+                "type": "string"
+              },
+              "timestamp": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        }
+      }
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Escalation timestamp"
+    }
+  }
+}
+```
+
+**Example Event**:
+```json
+{
+  "escalation_id": "990e8400-e29b-41d4-a716-446655440004",
+  "ticket_id": "aa0e8400-e29b-41d4-a716-446655440005",
+  "conversation_id": "bb0e8400-e29b-41d4-a716-446655440006",
+  "customer_id": "880e8400-e29b-41d4-a716-446655440003",
+  "reason_code": "pricing_or_billing",
+  "urgency": "medium",
+  "customer_context": {
+    "name": "Finance Team",
+    "email": "finance@scaleup.com",
+    "phone": null,
+    "total_tickets": 3,
+    "avg_sentiment": 0.65,
+    "conversation_history": [
+      {
+        "role": "customer",
+        "content": "We would like to know the annual cost for 120 users on the Business plan.",
+        "timestamp": "2026-03-02T11:00:00Z"
+      }
+    ]
+  },
+  "timestamp": "2026-03-02T11:00:15Z"
+}
+```
+
+---
+
+## Topic: metrics
+
+**Purpose**: Performance and operational metrics
+
+**Partitioning Strategy**: By `metric_type`
+
+**Producers**:
+- Agent worker pods
+- Metrics collector service
+
+**Consumers**:
+- Metrics aggregator
+- Monitoring system (Prometheus)
+- Analytics dashboard
+
+**Configuration**:
+```yaml
+name: metrics
+partitions: 3
+replication_factor: 3
+retention_ms: 7776000000  # 90 days
+cleanup_policy: delete
+compression_type: snappy
+min_insync_replicas: 2
+```
+
+**Event Schema**:
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["metric_id", "metric_type", "value", "timestamp"],
+  "properties": {
+    "metric_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Unique metric identifier"
+    },
+    "metric_type": {
+      "type": "string",
+      "enum": [
+        "response_time",
+        "sentiment",
+        "escalation",
+        "resolution",
+        "kb_search_latency",
+        "channel_volume"
+      ],
+      "description": "Type of metric"
+    },
+    "value": {
+      "type": "number",
+      "description": "Metric value"
+    },
+    "labels": {
+      "type": "object",
+      "description": "Metric labels for filtering/grouping",
+      "properties": {
+        "channel": {
+          "type": ["string", "null"],
+          "enum": ["email", "whatsapp", "web_form", null]
+        },
+        "escalation_reason": {
+          "type": ["string", "null"]
+        },
+        "resolution_status": {
+          "type": ["string", "null"],
+          "enum": ["auto_resolved", "escalated", "pending", null]
+        },
+        "worker_id": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Metric timestamp"
+    }
+  }
+}
+```
+
+**Example Events**:
+```json
+{
+  "metric_id": "990e8400-e29b-41d4-a716-446655440004",
+  "metric_type": "response_time",
+  "value": 2.3,
+  "labels": {
+    "channel": "email",
+    "worker_id": "worker-pod-3"
+  },
+  "timestamp": "2026-03-02T10:31:30Z"
+}
+```
+
+```json
+{
+  "metric_id": "aa0e8400-e29b-41d4-a716-446655440005",
+  "metric_type": "escalation",
+  "value": 1,
+  "labels": {
+    "channel": "whatsapp",
+    "escalation_reason": "high_negative_sentiment"
+  },
+  "timestamp": "2026-03-02T10:32:00Z"
+}
+```
+
+---
+
+## Consumer Groups
+
+### agent-workers
+- **Topic**: customer-messages-inbound
+- **Replicas**: 5 (scales with worker pods)
+- **Commit Strategy**: Manual commit after successful processing
+- **Rebalancing**: Cooperative sticky assignor
+
+### channel-senders
+- **Topics**: agent-responses-outbound
+- **Replicas**: 3 (one per channel)
+- **Commit Strategy**: Auto-commit after successful send
+
+### escalation-handlers
+- **Topic**: escalations
+- **Replicas**: 2
+- **Commit Strategy**: Manual commit after routing to human agent
+
+### metrics-aggregators
+- **Topic**: metrics
+- **Replicas**: 1
+- **Commit Strategy**: Auto-commit (metrics are not critical)
+
+---
+
+## Dead Letter Queue (DLQ)
+
+**Purpose**: Store messages that fail processing after retries
+
+**Topic**: `customer-messages-dlq`
+
+**Configuration**:
+```yaml
+name: customer-messages-dlq
+partitions: 3
+replication_factor: 3
+retention_ms: 2592000000  # 30 days
+cleanup_policy: delete
+```
+
+**DLQ Event Schema**:
+```json
+{
+  "original_topic": "customer-messages-inbound",
+  "original_partition": 5,
+  "original_offset": 12345,
+  "original_message": { ... },
+  "error": "Agent processing failed after 3 retries",
+  "error_details": "LLM API timeout",
+  "retry_count": 3,
+  "first_attempt": "2026-03-02T10:30:00Z",
+  "last_attempt": "2026-03-02T10:35:00Z",
+  "dlq_timestamp": "2026-03-02T10:35:30Z"
+}
+```
+
+---
+
+## Kafka Configuration Best Practices
+
+### Producer Configuration
+```python
+producer_config = {
+    'bootstrap_servers': 'kafka:9092',
+    'acks': 'all',  # Wait for all replicas
+    'retries': 3,
+    'max_in_flight_requests_per_connection': 5,
+    'compression_type': 'snappy',
+    'linger_ms': 10,  # Batch messages for 10ms
+    'batch_size': 16384,  # 16KB batches
+}
+```
+
+### Consumer Configuration
+```python
+consumer_config = {
+    'bootstrap_servers': 'kafka:9092',
+    'group_id': 'agent-workers',
+    'enable_auto_commit': False,  # Manual commit
+    'auto_offset_reset': 'earliest',
+    'max_poll_records': 10,  # Process 10 messages per poll
+    'session_timeout_ms': 30000,
+    'heartbeat_interval_ms': 10000,
+}
+```
+
+---
+
+## Monitoring & Alerting
+
+### Key Metrics to Monitor
+
+**Lag Metrics**:
+- Consumer group lag (alert if > 1000 messages)
+- Partition lag distribution
+
+**Throughput Metrics**:
+- Messages/second per topic
+- Bytes/second per topic
+
+**Error Metrics**:
+- DLQ message rate (alert if > 5/minute)
+- Consumer rebalances (alert if > 1/hour)
+
+**Latency Metrics**:
+- End-to-end latency (intake → response)
+- Processing time per message
+
+---
+
+**Kafka Contracts Status**: ✅ COMPLETE
+**Next**: Create quickstart.md guide

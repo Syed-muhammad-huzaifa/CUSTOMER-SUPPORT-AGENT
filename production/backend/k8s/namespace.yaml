@@ -1,0 +1,6 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: customer-success
+  labels:
+    app: customer-success-fte
