@@ -186,6 +186,8 @@ async def send_whatsapp_message(to_phone: str, message: str) -> Optional[str]:
     account_sid = os.environ.get("TWILIO_ACCOUNT_SID")
     auth_token = os.environ.get("TWILIO_AUTH_TOKEN")
     from_number = os.environ.get("TWILIO_WHATSAPP_FROM", "whatsapp:+14155238886")
+    if not from_number.startswith("whatsapp:"):
+        from_number = f"whatsapp:{from_number}"
 
     if not account_sid or not auth_token:
         logger.error("twilio_credentials_not_configured")

@@ -179,6 +179,10 @@ def _format_web_form(response_text: str, customer_name: Optional[str] = None) ->
 IMMEDIATE_ESCALATION_PHRASES = [
     "human please", "real person", "live agent", "talk to human",
     "speak to someone", "speak with a person", "get a human",
+    "give to human", "transfer to human", "connect me to", "transfer me to",
+    "human agent", "talk to agent", "speak to agent", "speak with agent",
+    "want a human", "need a human", "want an agent", "need an agent",
+    "escalate", "talk to support", "speak to support",
 ]
 
 RESTRICTED_KEYWORDS = [

@@ -376,6 +376,11 @@ async def escalate_to_human(
     from kafka.schemas import EscalationEvent
 
     await db.escalate_conversation(conversation_id, escalated_to="support-queue")
+    # Update ticket status so the dashboard reflects the escalation immediately
+    try:
+        await db.update_ticket_status(ticket_id, "escalated")
+    except Exception as exc:
+        logger.warning("escalate_ticket_status_failed", error=str(exc))
 
     escalation = EscalationEvent(
         ticket_id=ticket_id,

@@ -158,12 +158,14 @@ async def _handle_whatsapp(request: Request) -> Response:
     except Exception:
         return JSONResponse({"status": "ignored"})
 
-    # Validate Twilio signature when auth token is configured
+    # Validate Twilio signature when both auth token and public webhook URL are configured.
+    # TWILIO_WEBHOOK_URL must be the exact URL registered in the Twilio console (e.g. ngrok URL).
+    # If either is absent, validation is skipped (safe for local/dev; set both in production).
     auth_token = os.environ.get("TWILIO_AUTH_TOKEN", "")
-    if auth_token:
+    webhook_url = os.environ.get("TWILIO_WEBHOOK_URL", "")
+    if auth_token and webhook_url:
         signature = request.headers.get("X-Twilio-Signature", "")
-        url = str(request.url)
-        if not validate_twilio_signature(signature, url, form_data, auth_token):
+        if not validate_twilio_signature(signature, webhook_url, form_data, auth_token):
             logger.warning("twilio_signature_invalid", remote=request.client.host if request.client else "unknown")
             return Response(status_code=403)
 

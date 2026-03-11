@@ -250,7 +250,15 @@ class MessageProcessor(BaseConsumer):
                         "customer_name": profile_name,
                     },
                 )
-                is_escalated = False
+                # Check if agent triggered escalation via the escalate_to_human tool
+                from database.connection import get_pool as _get_pool
+                _p = await _get_pool()
+                async with _p.acquire() as _c:
+                    conv_status = await _c.fetchval(
+                        "SELECT status FROM conversations WHERE id = $1",
+                        _uuid.UUID(conversation_id),
+                    )
+                is_escalated = (conv_status == "escalated")
 
             # Fix 12: Validate agent response — fall back to apology if empty
             if not raw_response or not raw_response.strip():
@@ -300,28 +308,32 @@ class MessageProcessor(BaseConsumer):
             # Do NOT auto-resolve — keep conversation active so customer can reply.
             # Escalated conversations get flagged for human follow-up.
             if is_escalated:
-                # Edge case 4: use correct urgency — Fix 12 (empty response) is a
-                # system failure and should be high, not "low" from check_escalation.
-                urgency = (
-                    escalation["urgency"]
-                    if escalation["should_escalate"]
-                    else "high"
-                )
+                # Ensure ticket status is always synced (agent tool may have already done this,
+                # but pre-escalation path and empty-response path also need it).
                 try:
-                    await db.escalate_conversation(conversation_id, escalated_to="support-queue")
+                    await db.update_ticket_status(ticket_id, "escalated")
                 except Exception as exc:
-                    logger.warning("escalate_conversation_failed", error=str(exc))
-                escalation_event = EscalationEvent(
-                    ticket_id=ticket_id,
-                    conversation_id=conversation_id,
-                    reason_code=escalation["reason_code"] or "empty_agent_response",
-                    urgency=urgency,
-                    customer_context={"email": email, "phone": phone, "channel": channel},
-                )
-                try:
-                    await publish(TOPIC_ESCALATIONS, escalation_event, key=customer_id)
-                except Exception as exc:
-                    logger.warning("escalation_publish_failed", error=str(exc))
+                    logger.warning("escalate_ticket_failed", error=str(exc))
+
+                # Only publish escalation event + update conversation for pre-escalation path.
+                # Agent-triggered escalations already did both via escalate_to_human tool.
+                if escalation["should_escalate"]:
+                    urgency = escalation["urgency"]
+                    try:
+                        await db.escalate_conversation(conversation_id, escalated_to="support-queue")
+                    except Exception as exc:
+                        logger.warning("escalate_conversation_failed", error=str(exc))
+                    escalation_event = EscalationEvent(
+                        ticket_id=ticket_id,
+                        conversation_id=conversation_id,
+                        reason_code=escalation["reason_code"] or "empty_agent_response",
+                        urgency=urgency,
+                        customer_context={"email": email, "phone": phone, "channel": channel},
+                    )
+                    try:
+                        await publish(TOPIC_ESCALATIONS, escalation_event, key=customer_id)
+                    except Exception as exc:
+                        logger.warning("escalation_publish_failed", error=str(exc))
             # else: leave conversation as 'active' — humans or timeout will resolve it
 
             logger.info(

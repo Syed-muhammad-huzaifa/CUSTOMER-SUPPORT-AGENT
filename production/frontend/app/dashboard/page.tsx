@@ -55,6 +55,7 @@ function SentimentBar({ value }: { value:number }) {
 // ─── Sidebar ─────────────────────────────────────────────────
 const NAV = [
   { id:"overview",  icon:"◈", label:"Overview" },
+  { id:"escalated", icon:"⚡", label:"Escalated Queue" },
   { id:"tickets",   icon:"⊟", label:"All Tickets" },
   { id:"channels",  icon:"⊡", label:"Channels" },
   { id:"customers", icon:"◉", label:"Customers" },
@@ -82,6 +83,7 @@ export default function Dashboard() {
   const [customer, setCustomer] = useState<Customer|null>(null);
   const [searchErr, setSearchErr] = useState("");
   const [searchLoading, setSearchLoading] = useState(false);
+  const [escalatedTickets, setEscalatedTickets] = useState<Ticket[]>([]);
   const ticketRefs = useRef<Record<string,boolean>>({});
   const LIMIT = 20;
 
@@ -116,8 +118,28 @@ export default function Dashboard() {
     }
   }, []);
 
+  const fetchEscalated = useCallback(async () => {
+    try {
+      const res = await fetch(`${API}/tickets?status=escalated&limit=50`);
+      if (res.ok) {
+        const data = await res.json();
+        setEscalatedTickets(data.tickets);
+      }
+    } catch {
+      // silently ignore — apiDown banner already covers connectivity issues
+    }
+  }, []);
+
   useEffect(() => { fetchAll(); const iv = setInterval(fetchAll, 30000); return ()=>clearInterval(iv); }, [fetchAll]);
   useEffect(() => { if (tab==="tickets") fetchTickets(ticketPage, statusFilter, channelFilter); }, [tab, ticketPage, statusFilter, channelFilter, fetchTickets]);
+  // Poll escalated queue every 10s regardless of active tab
+  useEffect(() => { fetchEscalated(); const iv = setInterval(fetchEscalated, 10000); return ()=>clearInterval(iv); }, [fetchEscalated]);
+  // Also refresh ticket list every 15s when on that tab
+  useEffect(() => {
+    if (tab !== "tickets") return;
+    const iv = setInterval(() => fetchTickets(ticketPage, statusFilter, channelFilter), 15000);
+    return () => clearInterval(iv);
+  }, [tab, ticketPage, statusFilter, channelFilter, fetchTickets]);
 
   const openDetail = async (id: string) => {
     ticketRefs.current[id] = true;
@@ -139,6 +161,7 @@ export default function Dashboard() {
       setStatusNote("");
       await openDetail(detail.id);
       fetchTickets(ticketPage, statusFilter, channelFilter);
+      fetchEscalated();
       fetchAll();
     } catch {
       setToast({ msg: "Failed to update status", ok: false });
@@ -208,7 +231,12 @@ export default function Dashboard() {
               <button key={n.id} onClick={()=>{setTab(n.id);setSidebar(false);}}
                 className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all text-left ${tab===n.id?"text-white bg-[rgba(255,107,0,0.12)] border border-[rgba(255,107,0,0.25)]":"text-[#555] hover:text-[#888] hover:bg-[#161616]"}`}>
                 <span className={`text-sm ${tab===n.id?"text-[#FF6B00]":""}`}>{n.icon}</span>
-                {n.label}
+                <span className="flex-1">{n.label}</span>
+                {n.id==="escalated" && escalatedTickets.length>0 && (
+                  <span className="text-xs font-bold px-1.5 py-0.5 rounded-full bg-[#FF4500] text-white min-w-[20px] text-center">
+                    {escalatedTickets.length}
+                  </span>
+                )}
               </button>
             ))}
           </nav>
@@ -318,6 +346,146 @@ export default function Dashboard() {
                 </div>
                 <RecentTickets onOpen={openDetail}/>
               </div>
+            </div>
+          )}
+
+          {/* ══ ESCALATED QUEUE ══ */}
+          {tab==="escalated" && (
+            <div className="space-y-5 animate-[fade-up_0.4s_ease-out]">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h1 className="font-display text-2xl sm:text-3xl md:text-4xl">ESCALATED QUEUE</h1>
+                  <p className="text-[#444] text-sm mt-1">
+                    {escalatedTickets.length} ticket{escalatedTickets.length!==1?"s":""} awaiting human attention · auto-refreshes every 10s
+                  </p>
+                </div>
+                <button onClick={fetchEscalated}
+                  className="text-xs px-3 py-1.5 rounded-lg border border-[rgba(255,107,0,0.2)] text-[#FF6B00] hover:border-[#FF6B00] transition-all self-start sm:self-auto">
+                  ↻ Refresh
+                </button>
+              </div>
+
+              {escalatedTickets.length === 0 ? (
+                <div className="glass rounded-2xl p-12 text-center">
+                  <p className="text-4xl mb-4">✓</p>
+                  <p className="text-[#555] text-sm">No escalated tickets — all clear</p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {escalatedTickets.map(t=>(
+                    <div key={t.id} onClick={()=>openDetail(t.id)}
+                      className="glass rounded-xl p-4 sm:p-5 cursor-pointer hover:border-[rgba(255,69,0,0.4)] transition-all group border border-[rgba(255,69,0,0.2)]">
+                      <div className="flex flex-col sm:flex-row sm:items-start gap-3">
+                        {/* Left: ticket info */}
+                        <div className="flex-1 min-w-0 space-y-2">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-mono text-xs text-[#FF4500]">#{t.id.slice(0,8).toUpperCase()}</span>
+                            <span className="badge-escalated text-xs px-2 py-0.5 rounded capitalize">escalated</span>
+                            <div className="flex items-center gap-1 text-xs text-[#666]">
+                              {CH_ICON[t.source_channel]}
+                              <span>{CHANNEL_LABEL[t.source_channel]||t.source_channel}</span>
+                            </div>
+                            <span className="text-xs font-medium capitalize" style={{color:PRIORITY_COLOR[t.priority]||"#888"}}>
+                              {t.priority} priority
+                            </span>
+                          </div>
+                          <div>
+                            <p className="text-sm font-medium text-white">{t.customer_name||"Unknown customer"}</p>
+                            <p className="text-xs text-[#555]">{t.customer_email||t.customer_phone||"No contact info"}</p>
+                          </div>
+                          {t.first_message && (
+                            <p className="text-xs text-[#444] bg-[#111] rounded-lg px-3 py-2 truncate">
+                              &quot;{t.first_message}&quot;
+                            </p>
+                          )}
+                        </div>
+                        {/* Right: time + action hint */}
+                        <div className="flex sm:flex-col items-center sm:items-end gap-2 sm:gap-1 shrink-0">
+                          <span className="text-xs text-[#444]">{timeAgo(t.created_at)}</span>
+                          <span className="text-xs text-[#FF6B00] opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+                            Click to handle →
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Ticket detail drawer (same as tickets tab) */}
+              {detail && (
+                <div className="fixed inset-0 z-50 flex justify-end" onClick={()=>setDetail(null)}>
+                  <div className="w-full sm:max-w-xl h-full overflow-y-auto border-l border-[#1a1a1a] p-4 sm:p-6 space-y-5"
+                    style={{background:"#0d0d0d"}} onClick={e=>e.stopPropagation()}>
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <p className="font-mono text-[#FF4500] text-sm">#{detail.id.slice(0,8).toUpperCase()}</p>
+                        <p className="font-display text-2xl mt-1">HANDLE TICKET</p>
+                      </div>
+                      <button onClick={()=>setDetail(null)} className="text-[#555] hover:text-white text-xl mt-1">✕</button>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 sm:gap-3">
+                      {[
+                        {l:"Status", v: <span className={`text-xs px-2 py-0.5 rounded capitalize ${STATUS_CLASS[detail.status]}`}>{detail.status}</span>},
+                        {l:"Channel", v: <div className="flex items-center gap-1.5">{CH_ICON[detail.source_channel]}<span className="text-sm">{CHANNEL_LABEL[detail.source_channel]}</span></div>},
+                        {l:"Priority", v: <span className="text-sm capitalize" style={{color:PRIORITY_COLOR[detail.priority]}}>{detail.priority}</span>},
+                        {l:"Created", v: <span className="text-sm text-[#666]">{timeAgo(detail.created_at)}</span>},
+                        {l:"Customer", v: <span className="text-sm text-[#888]">{detail.customer_name||"—"}</span>},
+                        {l:"Contact", v: <span className="text-xs text-[#555] break-all">{detail.customer_email||detail.customer_phone||"—"}</span>},
+                      ].map(f=>(
+                        <div key={f.l} className="bg-[#111] rounded-xl p-3">
+                          <p className="text-xs text-[#444] uppercase mb-1">{f.l}</p>
+                          {f.v}
+                        </div>
+                      ))}
+                    </div>
+                    <div className="bg-[rgba(255,69,0,0.06)] border border-[rgba(255,69,0,0.2)] rounded-xl p-4 space-y-3">
+                      <p className="text-xs text-[#FF4500] uppercase tracking-wider font-medium">⚡ Escalated — Take Action</p>
+                      <div className="flex flex-wrap gap-2">
+                        {[
+                          { s:"resolved", label:"✓ Mark Resolved", col:"#22c55e", bg:"rgba(34,197,94,0.1)",  bd:"rgba(34,197,94,0.25)" },
+                          { s:"closed",   label:"✕ Close",          col:"#888",    bg:"rgba(136,136,136,0.1)", bd:"rgba(136,136,136,0.25)" },
+                          { s:"open",     label:"↺ Reopen to AI",   col:"#3b82f6", bg:"rgba(59,130,246,0.1)", bd:"rgba(59,130,246,0.25)" },
+                        ].map(({ s, label, col, bg, bd }) => (
+                          <button key={s} disabled={statusLoading || detail.status === s}
+                            onClick={() => updateTicketStatus(s)}
+                            className="text-xs px-3 py-1.5 rounded-lg font-semibold transition-all disabled:opacity-40"
+                            style={{ color: col, background: bg, border: `1px solid ${bd}` }}>
+                            {label}
+                          </button>
+                        ))}
+                      </div>
+                      <textarea value={statusNote} onChange={e => setStatusNote(e.target.value)}
+                        placeholder="Add resolution note (optional)..."
+                        className="w-full bg-[#0d0d0d] border border-[#222] text-white text-xs px-3 py-2 rounded-lg resize-none focus:outline-none focus:border-[#FF6B00] transition-all placeholder-[#333]"
+                        rows={2}/>
+                    </div>
+                    <div>
+                      <p className="text-xs text-[#444] uppercase tracking-wider mb-3">Conversation ({detail.messages.length} messages)</p>
+                      <div className="space-y-3">
+                        {detail.messages.map(m=>(
+                          <div key={m.id} className={`rounded-xl p-4 ${m.direction==="inbound"?"bg-[#111] border border-[#1a1a1a]":"border border-[rgba(255,107,0,0.15)]"}`}
+                            style={m.direction==="outbound"?{background:"rgba(255,107,0,0.05)"}:{}}>
+                            <div className="flex items-center justify-between mb-2">
+                              <div className="flex items-center gap-2">
+                                <span className={`text-xs font-medium ${m.direction==="inbound"?"text-[#3b82f6]":"text-[#FF8C42]"}`}>
+                                  {m.direction==="inbound"?"👤 Customer":"🤖 Agent"}
+                                </span>
+                                <div className="flex items-center gap-1 opacity-50">{CH_ICON[m.channel]}</div>
+                              </div>
+                              <span className="text-xs text-[#333]">{timeAgo(m.created_at)}</span>
+                            </div>
+                            <p className="text-sm text-[#ccc] leading-relaxed whitespace-pre-wrap">{m.content}</p>
+                            {m.latency_ms && (
+                              <p className="text-xs text-[#333] mt-2 font-mono">Response: {(m.latency_ms/1000).toFixed(1)}s</p>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -647,12 +815,11 @@ export default function Dashboard() {
 function RecentTickets({onOpen}:{onOpen:(id:string)=>void}) {
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [err, setErr] = useState(false);
-  useEffect(()=>{
-    fetch(`${API}/tickets?limit=8`)
-      .then(r=>r.ok?r.json():null)
-      .then(d=>{ if(d) setTickets(d.tickets); })
-      .catch(()=>setErr(true));
-  },[]);
+  const load = () => fetch(`${API}/tickets?limit=8`)
+    .then(r=>r.ok?r.json():null)
+    .then(d=>{ if(d) setTickets(d.tickets); })
+    .catch(()=>setErr(true));
+  useEffect(()=>{ load(); const iv = setInterval(load, 10000); return ()=>clearInterval(iv); },[]);
   if (err) return <p className="px-5 py-8 text-center text-[#555] text-sm">Cannot reach API — is Docker running?</p>;
   if (!tickets.length) return <p className="px-5 py-8 text-center text-[#333] text-sm">No tickets yet</p>;
   return (
